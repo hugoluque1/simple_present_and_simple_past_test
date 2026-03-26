@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Etiqueta crucial para evitar que Google Chrome traduzca la página -->
+    <meta name="google" content="notranslate">
+    <title>B1 English Grammar Exam - Gamified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librería para generar el PDF automáticamente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Animación del fondo degradado interactivo */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .animated-bg {
+            background: linear-gradient(-45deg, #1e3a8a, #4f46e5, #7c3aed, #c026d3, #db2777);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        /* Efecto de cristal para las tarjetas */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Animación estilo videojuego para los mensajes emergentes */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            80% { transform: scale(0.9); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; transform: scale(1.5); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-fade-out {
+            animation: fadeOut 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body class="animated-bg text-slate-800 font-sans antialiased flex flex-col min-h-screen relative overflow-x-hidden">
+
+    <div id="app" class="flex-grow flex flex-col items-center justify-center p-4 z-10 relative">
+        
+        <!-- Video Game Pop-up Message Overlay -->
+        <div id="game-popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm pointer-events-none">
+            <h2 id="popup-text" class="text-6xl md:text-9xl font-black text-center text-white drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)] tracking-wider" style="-webkit-text-stroke: 3px #000;">
+                <!-- El texto se inyecta por JS -->
+            </h2>
+        </div>
+
+        <!-- Countdown Screen -->
+        <div id="countdown-screen" class="hidden fixed inset-0 z-50 flex-col items-center justify-center glass-card text-white">
+            <div id="countdown-text" class="text-9xl md:text-[15rem] font-black animate-pulse text-indigo-900 drop-shadow-2xl">3</div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="max-w-xl w-full glass-card rounded-3xl shadow-2xl overflow-hidden p-8 transition-all duration-500 mb-6">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-extrabold text-indigo-900 mb-2 drop-shadow-sm">B1 Grammar Exam</h1>
+                <h2 class="text-2xl font-bold text-purple-700 mb-3">Simple Present vs Simple Past</h2>
+                <p class="text-gray-600 font-medium mb-4">Test your knowledge of action verbs and the verb "to be" in 40 questions.</p>
+                <div class="flex flex-wrap justify-center gap-2 mt-2">
+                    <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full font-bold text-sm shadow-sm border border-indigo-200">am / is / are</span>
+                    <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full font-bold text-sm shadow-sm border border-indigo-200">am not / is not / are not</span>
+                    <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full font-bold text-sm shadow-sm border border-indigo-200">do / does / don't / doesn't</span>
+                    <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full font-bold text-sm shadow-sm border border-purple-200">was / were / wasn't / weren't</span>
+                    <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full font-bold text-sm border border-purple-200">did / didn't</span>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="student-name" class="w-full p-4 rounded-xl border-2 border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 outline-none transition-all text-lg" placeholder="Enter your full name">
+                    <p id="name-error" class="text-red-500 text-sm mt-1 hidden font-semibold">Please, enter your name to begin.</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Grade</label>
+                        <select id="student-grade" class="w-full p-4 rounded-xl border-2 border-gray-300 focus:border-indigo-500 outline-none text-lg">
+                            <option value="1st Grade">1st Grade</option>
+                            <option value="2nd Grade">2nd Grade</option>
+                            <option value="3rd Grade">3rd Grade</option>
+                            <option value="4th Grade">4th Grade</option>
+                            <option value="5th Grade">5th Grade</option>
+                            <option value="6th Grade">6th Grade</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Classroom</label>
+                        <select id="student-classroom" class="w-full p-4 rounded-xl border-2 border-gray-300 focus:border-indigo-500 outline-none text-lg">
+                            <option value="A">Classroom A</option>
+                            <option value="B">Classroom B</option>
+                            <option value="C">Classroom C</option>
+                            <option value="D">Classroom D</option>
+                            <option value="E">Classroom E</option>
+                            <option value="F">Classroom F</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Level</label>
+                    <select id="student-level" class="w-full p-4 rounded-xl border-2 border-gray-300 focus:border-indigo-500 outline-none text-lg">
+                        <option value="Intermediate (B1)">Intermediate (B1)</option>
+                        <option value="Pre-Intermediate (A2)">Pre-Intermediate (A2)</option>
+                    </select>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-2xl py-4 rounded-xl shadow-lg transform transition-transform hover:scale-105 active:scale-95 mt-4 tracking-wide">
+                    START EXAM
+                </button>
+            </div>
+        </div>
+
+        <!-- Playing Screen -->
+        <div id="playing-screen" class="hidden w-full max-w-3xl glass-card rounded-3xl shadow-2xl p-6 md:p-10 flex-col relative mb-6">
+            <!-- Header Stats -->
+            <div class="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-200">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-lg font-bold text-lg shadow-inner">
+                        <span id="question-counter">Q: 1/40</span>
+                    </div>
+                    <div class="bg-green-100 text-green-800 px-4 py-2 rounded-lg font-bold text-lg shadow-inner">
+                        <span id="score-counter">Score: 0</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-red-100 text-red-800 px-4 py-2 rounded-lg font-bold text-lg shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <span id="timer">00:00</span>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="mb-8">
+                <h2 id="question-text" class="text-2xl md:text-3xl font-extrabold text-gray-800 leading-tight">
+                    Loading question...
+                </h2>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Buttons injected here -->
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback-container" class="hidden p-4 rounded-xl mb-4 font-bold text-lg text-center animate-bounce">
+                <!-- Feedback injected here -->
+            </div>
+
+            <!-- Next Button -->
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xl py-4 rounded-xl shadow-lg transition-all transform hover:scale-105">
+                Next Question ➔
+            </button>
+        </div>
+
+        <!-- Finished Screen (Certificate + Buttons) -->
+        <div id="finished-screen" class="hidden flex-col items-center w-full z-10 mb-6">
+            
+            <!-- Contenedor del Certificado (Lo que se convertirá en PDF) -->
+            <!-- Configurado en formato vertical (max-w-2xl) y fondo blanco puro -->
+            <div id="certificate-content" class="bg-white max-w-2xl w-full rounded-none md:rounded-xl shadow-2xl p-10 md:p-14 text-center relative border-8 border-double border-indigo-900 mb-8">
+                
+                <div class="mb-8 flex justify-center">
+                    <div id="award-icon" class="w-28 h-28 bg-yellow-50 rounded-full flex items-center justify-center shadow-lg border-4 border-yellow-400">
+                        <!-- Icon injected here -->
+                    </div>
+                </div>
+
+                <h1 class="text-4xl md:text-5xl font-black text-indigo-900 mb-3 tracking-tight uppercase">Certificate<br>of Achievement</h1>
+                <h3 class="text-xl font-bold text-gray-500 mb-10 uppercase tracking-widest">English Grammar Proficiency</h3>
+                
+                <p class="text-lg text-gray-600 mb-3 italic">This proudly certifies that</p>
+                <h2 id="cert-name" class="text-3xl md:text-4xl font-extrabold text-blue-800 mb-10 border-b-2 border-blue-200 inline-block pb-2 px-8">Student Name</h2>
+                
+                <p class="text-md text-gray-600 mb-8 px-4">has successfully completed the <strong>Simple Present vs Simple Past</strong> grammar examination, demonstrating an outstanding commitment to learning.</p>
+
+                <!-- Cuadrícula vertical para los resultados -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 text-left bg-gray-50 p-6 rounded-xl border border-gray-200 w-full max-w-md mx-auto">
+                    <div class="border-b border-gray-200 pb-3 md:border-b-0 md:pb-0">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Grade / Class</p>
+                        <p id="cert-grade" class="text-lg font-bold text-gray-800">1st Grade A</p>
+                    </div>
+                    <div class="border-b border-gray-200 pb-3 md:border-b-0 md:pb-0">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Level</p>
+                        <p id="cert-level" class="text-lg font-bold text-gray-800 leading-tight">B1 Intermediate</p>
+                    </div>
+                    <div class="border-b border-gray-200 pb-3 md:border-b-0 md:pb-0">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Time Completed</p>
+                        <p id="cert-time" class="text-lg font-bold text-gray-800">00:00</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Final Score</p>
+                        <p id="cert-score" class="text-2xl font-black text-indigo-600">40/40</p>
+                    </div>
+                </div>
+
+                <div class="mt-12 pt-8 flex justify-center items-center gap-16">
+                    <div class="text-center">
+                        <div class="w-48 h-px bg-gray-400 mb-2"></div>
+                        <p class="font-bold text-gray-500 uppercase text-xs tracking-widest">Instructor Signature</p>
+                    </div>
+                </div>
+
+                <!-- Sello decorativo inferior -->
+                <div class="absolute bottom-4 right-4 text-xs font-bold text-gray-300 uppercase tracking-widest">
+                    Verified Exam ID: <span id="cert-id"></span>
+                </div>
+            </div>
+
+            <!-- Botones de Acción (Fuera del PDF) -->
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4 w-full max-w-2xl">
+                <button id="download-pdf-btn" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105 flex items-center justify-center gap-3 text-lg w-full">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                    <span>Download Certificate</span>
+                </button>
+
+                <button onclick="restartExam()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105 flex items-center justify-center gap-3 text-lg w-full">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                    Restart Exam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="mt-auto w-full text-center py-4 text-white font-semibold tracking-wider text-sm md:text-base drop-shadow-md z-10 relative">
+        Developed by: Hugo Luque
+    </footer>
+
+    <script>
+        // Base de datos de 40 preguntas EXCLUSIVAS de Simple Present vs Simple Past
+        const questionsDB = [
+            // Verb To Be - Present
+            { text: "I ___ very tired today.", options: ["am", "is", "are", "do"], answer: "am", exp: "Use 'am' with 'I' for present states." },
+            { text: "She ___ my best friend.", options: ["is", "are", "does", "was"], answer: "is", exp: "Use 'is' with 'he/she/it' for present states." },
+            { text: "We ___ ready for the exam now.", options: ["are", "am", "do", "were"], answer: "are", exp: "Use 'are' with 'we/you/they' for present states." },
+            { text: "I ___ a doctor; I am a teacher.", options: ["am not", "is not", "don't", "didn't"], answer: "am not", exp: "Negative present state for 'I' is 'am not'." },
+            { text: "He ___ at home right now.", options: ["is not", "are not", "doesn't", "wasn't"], answer: "is not", exp: "Negative present state for 'he' is 'is not'." },
+            { text: "They ___ happy with the result.", options: ["are not", "is not", "don't", "weren't"], answer: "are not", exp: "Negative present state for 'they' is 'are not'." },
+            
+            // Verb To Be - Past
+            { text: "The test ___ very difficult yesterday.", options: ["was", "were", "is", "did"], answer: "was", exp: "Use 'was' with 'it' (the test) for past states." },
+            { text: "Where ___ you last night?", options: ["were", "was", "are", "did"], answer: "were", exp: "Use 'were' with 'you' for past states." },
+            { text: "She ___ at the party because she was sick.", options: ["wasn't", "weren't", "didn't", "is not"], answer: "wasn't", exp: "Negative past state for 'she' is 'wasn't'." },
+            { text: "We ___ in London in 2019.", options: ["weren't", "wasn't", "didn't", "are not"], answer: "weren't", exp: "Negative past state for 'we' is 'weren't'." },
+            
+            // Action Verbs - Present (Auxiliaries)
+            { text: "___ you like pizza?", options: ["do", "does", "are", "is"], answer: "do", exp: "Use 'do' to ask present questions with 'you'." },
+            { text: "___ he play tennis every weekend?", options: ["does", "do", "is", "did"], answer: "does", exp: "Use 'does' to ask present questions with 'he'." },
+            { text: "I ___ know the answer.", options: ["don't", "doesn't", "am not", "didn't"], answer: "don't", exp: "Use 'don't' for negative present action verbs with 'I'." },
+            { text: "She ___ work on Sundays.", options: ["doesn't", "don't", "is not", "wasn't"], answer: "doesn't", exp: "Use 'doesn't' for negative present action verbs with 'she'." },
+            
+            // Action Verbs - Past (Auxiliaries)
+            { text: "___ it rain yesterday?", options: ["did", "was", "does", "do"], answer: "did", exp: "Use 'did' to ask past questions for all subjects." },
+            { text: "They ___ watch the movie last night.", options: ["didn't", "wasn't", "weren't", "don't"], answer: "didn't", exp: "Use 'didn't' for negative past action verbs." },
+            
+            // Mixed Practice
+            { text: "___ your brother a doctor?", options: ["is", "does", "do", "are"], answer: "is", exp: "Asking about a present profession uses 'is'." },
+            { text: "___ they know about the surprise?", options: ["do", "are", "is", "were"], answer: "do", exp: "Asking about a present fact uses 'do'." },
+            { text: "I ___ born in 1990.", options: ["was", "were", "am", "did"], answer: "was", exp: "Birth is always a past state: 'I was born'." },
+            { text: "We ___ have time to finish yesterday.", options: ["didn't", "weren't", "don't", "are not"], answer: "didn't", exp: "Negative past action: 'didn't have'." },
+            { text: "___ she your sister?", options: ["is", "does", "are", "did"], answer: "is", exp: "Asking about a present relationship uses 'is'." },
+            { text: "He ___ usually wake up early.", options: ["doesn't", "don't", "is not", "wasn't"], answer: "doesn't", exp: "Present routine with 'he' uses 'doesn't'." },
+            { text: "___ there any milk in the fridge now?", options: ["is", "are", "does", "do"], answer: "is", exp: "Uncountable present nouns use 'is there?'" },
+            { text: "___ there many people at the concert?", options: ["were", "was", "did", "are"], answer: "were", exp: "Plural past nouns use 'were there?'" },
+            { text: "My parents ___ strict when I was young.", options: ["were", "was", "did", "are"], answer: "were", exp: "Plural subject in the past uses 'were'." },
+            { text: "He ___ speak Spanish very well.", options: ["doesn't", "don't", "is not", "wasn't"], answer: "doesn't", exp: "Present ability/fact uses 'doesn't'." },
+            { text: "When ___ you buy that car?", options: ["did", "do", "were", "was"], answer: "did", exp: "Completed past action uses 'did'." },
+            { text: "She ___ always late for class.", options: ["is", "does", "was", "did"], answer: "is", exp: "Current habit/state uses 'is'." },
+            { text: "What ___ you do last summer?", options: ["did", "do", "were", "are"], answer: "did", exp: "Past action question uses 'did'." },
+            { text: "I ___ want to go out tonight.", options: ["don't", "doesn't", "am not", "didn't"], answer: "don't", exp: "Present desire uses 'don't'." },
+            
+            { text: "The weather ___ nice today.", options: ["is", "are", "does", "was"], answer: "is", exp: "'The weather' (it) uses 'is'." },
+            { text: "The weather ___ terrible yesterday.", options: ["was", "were", "did", "is"], answer: "was", exp: "Past state of 'the weather' uses 'was'." },
+            { text: "___ you studying English now?", options: ["are", "do", "is", "were"], answer: "are", exp: "Present continuous uses 'are you'." },
+            { text: "They ___ at home when I called.", options: ["were", "was", "did", "are"], answer: "were", exp: "Past location uses 'were'." },
+            { text: "I ___ a student, I work in a bank.", options: ["am not", "don't", "is not", "didn't"], answer: "am not", exp: "Negative present state uses 'am not'." },
+            { text: "It ___ matter anymore.", options: ["doesn't", "is not", "don't", "wasn't"], answer: "doesn't", exp: "Present negative action with 'it' uses 'doesn't'." },
+            { text: "Why ___ you crying last night?", options: ["were", "did", "was", "are"], answer: "were", exp: "Past continuous uses 'were'." },
+            { text: "He ___ feeling well today.", options: ["is not", "doesn't", "are not", "didn't"], answer: "is not", exp: "Present continuous negative uses 'is not'." },
+            { text: "We ___ agree with that decision.", options: ["don't", "are not", "doesn't", "weren't"], answer: "don't", exp: "Present negative opinion uses 'don't'." },
+            { text: "She ___ understand the homework yesterday.", options: ["didn't", "wasn't", "doesn't", "is not"], answer: "didn't", exp: "Past negative action uses 'didn't'." }
+        ];
+
+        let questions = [];
+
+        // Game Phrases 
+        const correctPhrases = ["Correct!", "Good job!", "Wonderful!", "Wow!", "Excellent!", "Brilliant!", "Congratulations!", "You got it!", "Perfect!", "Amazing!"];
+        const incorrectPhrases = ["What a pity!", "Wrong!", "It's a mistake!", "Oh no!", "Incorrect!", "Try again!", "Not quite!"];
+
+        let currentIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+        let studentData = {};
+        
+        let timerInterval;
+        let secondsElapsed = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const playingScreen = document.getElementById('playing-screen');
+        const finishedScreen = document.getElementById('finished-screen');
+        const countdownScreen = document.getElementById('countdown-screen');
+        const countdownText = document.getElementById('countdown-text');
+        const gamePopup = document.getElementById('game-popup');
+        const popupText = document.getElementById('popup-text');
+
+        function openFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(err => console.log(err));
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        function restartExam() {
+            finishedScreen.classList.add('hidden');
+            finishedScreen.classList.remove('flex');
+            startScreen.classList.remove('hidden');
+            
+            document.getElementById('student-name').value = '';
+            
+            score = 0;
+            currentIndex = 0;
+            isAnswered = false;
+            clearInterval(timerInterval);
+        }
+
+        function speak(text, cancelPrevious = true) {
+            if ('speechSynthesis' in window) {
+                if (cancelPrevious) {
+                    window.speechSynthesis.cancel();
+                }
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 1.1; 
+                utterance.pitch = 1.2; 
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function shuffleArray(array) {
+            // Crear una copia completamente nueva del array para evitar problemas de referencia
+            let arr = array.slice();
+            // Algoritmo Fisher-Yates clásico (100% compatible con todos los navegadores)
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                // Usamos una variable temporal para el intercambio seguro
+                const temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+            return arr;
+        }
+
+        function formatTime(totalSeconds) {
+            const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const s = (totalSeconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                document.getElementById('timer').innerText = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            return formatTime(secondsElapsed);
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const errorMsg = document.getElementById('name-error');
+            
+            if (!nameInput) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            openFullscreen();
+
+            studentData = {
+                name: nameInput,
+                grade: document.getElementById('student-grade').value,
+                classroom: document.getElementById('student-classroom').value,
+                level: document.getElementById('student-level').value
+            };
+
+            // Aseguramos mezclar TODAS las preguntas al inicio del examen
+            questions = shuffleArray(questionsDB).slice(0, 40);
+
+            startScreen.classList.add('hidden');
+            countdownScreen.classList.remove('hidden');
+            countdownScreen.classList.add('flex');
+            
+            // Limpiamos cualquier audio atascado antes de empezar
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            let count = 3;
+            countdownText.innerText = count;
+            speak(count.toString(), false); // false evita que se cancele si el motor está lento
+
+            const countInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownText.innerText = count;
+                    speak(count.toString(), false);
+                } else if (count === 0) {
+                    countdownText.innerText = "GO!";
+                    speak("Go!", false);
+                } else {
+                    clearInterval(countInterval);
+                    countdownScreen.classList.add('hidden');
+                    countdownScreen.classList.remove('flex');
+                    
+                    currentIndex = 0;
+                    score = 0;
+                    secondsElapsed = 0;
+                    document.getElementById('timer').innerText = "00:00";
+                    
+                    playingScreen.classList.remove('hidden');
+                    playingScreen.classList.add('flex');
+                    
+                    startTimer(); 
+                    renderQuestion();
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            selectedOption = null;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-container').classList.add('hidden');
+            
+            const q = questions[currentIndex];
+            document.getElementById('question-counter').innerText = `Q: ${currentIndex + 1}/${questions.length}`;
+            
+            const formattedText = q.text.replace('___', '<span class="text-indigo-600 border-b-4 border-indigo-600 px-6 inline-block translate-y-1"></span>');
+            document.getElementById('question-text').innerHTML = formattedText;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Mezclamos el orden de las opciones ESPECÍFICAMENTE para esta pregunta
+            let shuffledOptions = shuffleArray(q.options);
+
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = "p-5 rounded-2xl border-4 text-2xl font-black transition-all duration-200 text-center bg-white border-gray-200 hover:border-indigo-400 hover:shadow-lg hover:-translate-y-1 text-gray-700 active:scale-95";
+                btn.innerText = option;
+                btn.onclick = () => handleOptionClick(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function triggerGamePopup(isCorrect) {
+            gamePopup.classList.remove('hidden');
+            popupText.classList.remove('animate-pop', 'animate-fade-out');
+            
+            void popupText.offsetWidth; 
+
+            if (isCorrect) {
+                const phrase = correctPhrases[Math.floor(Math.random() * correctPhrases.length)];
+                popupText.innerText = phrase.toUpperCase();
+                popupText.style.color = "#4ade80"; 
+                speak(phrase);
+            } else {
+                const phrase = incorrectPhrases[Math.floor(Math.random() * incorrectPhrases.length)];
+                popupText.innerText = phrase.toUpperCase();
+                popupText.style.color = "#f87171"; 
+                speak(phrase);
+            }
+
+            popupText.classList.add('animate-pop');
+
+            setTimeout(() => {
+                popupText.classList.remove('animate-pop');
+                popupText.classList.add('animate-fade-out');
+                setTimeout(() => {
+                    gamePopup.classList.add('hidden');
+                }, 500);
+            }, 1500); 
+        }
+
+        function handleOptionClick(option, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+            
+            pauseTimer(); 
+
+            selectedOption = option;
+            const q = questions[currentIndex];
+            const isCorrect = option === q.answer;
+
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:-translate-y-1', 'hover:shadow-lg');
+                
+                if (btn.innerText === q.answer) {
+                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-700');
+                    btn.classList.add('border-green-500', 'bg-green-100', 'text-green-800');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-700');
+                    btn.classList.add('border-red-500', 'bg-red-100', 'text-red-800');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) score++;
+            document.getElementById('score-counter').innerText = `Score: ${score}`;
+
+            triggerGamePopup(isCorrect);
+
+            const fbContainer = document.getElementById('feedback-container');
+            fbContainer.classList.remove('hidden');
+            if(isCorrect){
+                fbContainer.classList.remove('bg-red-100', 'text-red-800');
+                fbContainer.classList.add('bg-green-100', 'text-green-800');
+                fbContainer.innerHTML = `✓ Well done! <br><span class="text-sm font-normal text-gray-700">${q.exp}</span>`;
+            } else {
+                fbContainer.classList.remove('bg-green-100', 'text-green-800');
+                fbContainer.classList.add('bg-red-100', 'text-red-800');
+                fbContainer.innerHTML = `✗ The correct answer is '${q.answer}'. <br><span class="text-sm font-normal text-gray-700">${q.exp}</span>`;
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                renderQuestion();
+                startTimer();
+            } else {
+                renderFinishedScreen();
+            }
+        }
+
+        function renderFinishedScreen() {
+            const finalTime = stopTimer();
+            playingScreen.classList.add('hidden');
+            playingScreen.classList.remove('flex');
+            finishedScreen.classList.remove('hidden');
+            finishedScreen.classList.add('flex');
+
+            const percentage = Math.round((score / questions.length) * 100);
+
+            if (score === questions.length) {
+                speak("Congratulations, perfect score! You are a genius!");
+            } else if (percentage >= 90) {
+                speak("Excellent job! You finished the exam.");
+            } else if (percentage >= 70) {
+                speak("Great job! You passed the exam.");
+            } else if (percentage >= 50) {
+                speak("Exam finished. Good effort!");
+            } else {
+                speak("Exam finished. Keep practicing!");
+            }
+
+            const awardGold = `<svg class="w-16 h-16 text-yellow-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.22l-5.36 3.23 1.4-6.16-4.79-4.14 6.3-.54L12 2l2.45 5.61 6.3.54-4.79 4.14 1.4 6.16z"></path></svg>`;
+            const awardGray = `<svg class="w-16 h-16 text-slate-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`;
+
+            document.getElementById('award-icon').innerHTML = percentage >= 70 ? awardGold : awardGray;
+            
+            document.getElementById('cert-name').innerText = studentData.name;
+            document.getElementById('cert-grade').innerText = `${studentData.grade} "${studentData.classroom}"`;
+            document.getElementById('cert-level').innerText = studentData.level;
+            document.getElementById('cert-time').innerText = finalTime;
+            document.getElementById('cert-score').innerText = `${score}/${questions.length}`;
+            
+            // Generar un ID único para darle un toque oficial
+            document.getElementById('cert-id').innerText = Math.random().toString(36).substr(2, 9).toUpperCase();
+        }
+
+        // Función para descargar el PDF usando html2pdf.js
+        function downloadPDF() {
+            const element = document.getElementById('certificate-content');
+            const btn = document.getElementById('download-pdf-btn');
+            const btnSpan = btn.querySelector('span');
+            
+            // Cambiar el estado del botón mientras genera
+            const originalText = btnSpan.innerText;
+            btnSpan.innerText = "Downloading...";
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            // Nombre de archivo seguro basado en el nombre del estudiante
+            const safeName = studentData.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const fileName = `${safeName}_grammar_certificate.pdf`;
+
+            const opt = {
+                margin:       [0.5, 0.5, 0.5, 0.5], // Márgenes (pulgadas)
+                filename:     fileName,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' } // Formato vertical A4
+            };
+
+            // Generar y guardar el PDF, luego restaurar el botón
+            html2pdf().set(opt).from(element).save().then(() => {
+                btnSpan.innerText = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+            });
+        }
+    </script>
+</body>
+</html>
